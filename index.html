@@ -26,7 +26,13 @@
 // Kiinteä osoite visan QR-koodille. Visan vastaussivu pyörii juontajan koneella, ja sen
 // julkinen osoite vaihtuu joka käynnistyksellä. Käynnistysskripti kirjoittaa uuden osoitteen
 // tiedostoon osoite.json vasta, kun se toimii. Tämä sivu lukee sen ja ohjaa perille.
+// Polku kulkee mukana: .../televisiosta-paivaa/juontaja → <tunneli>/juontaja (404.html on sama sivu).
 (function () {
+  var SIVUT = { '': '/', juontaja: '/juontaja', tulokset: '/tulokset', liity: '/liity' };
+  var parts = location.pathname.split('/').filter(Boolean);
+  if (parts.length && /\.html$/i.test(parts[parts.length - 1])) parts.pop();
+  var sub = parts.length && SIVUT.hasOwnProperty(parts[parts.length - 1].toLowerCase()) ? parts.pop().toLowerCase() : '';
+  var base = '/' + parts.join('/') + (parts.length ? '/' : '');
   var msg = document.getElementById('msg');
   var tries = 0;
   function get(url, ms) {
@@ -41,10 +47,10 @@
   }
   function go() {
     tries++;
-    get('osoite.json?t=' + Date.now(), 8000).then(function (o) {
+    get(base + 'osoite.json?t=' + Date.now(), 8000).then(function (o) {
       var url = String(o && o.url || '').replace(/\/$/, '');
       if (!/^https:\/\/[a-z0-9.-]+$/i.test(url)) throw new Error('ei osoitetta');
-      return get(url + '/api/info?t=' + Date.now(), 8000).then(function () { location.replace(url + '/'); });
+      return get(url + '/api/info?t=' + Date.now(), 8000).then(function () { location.replace(url + SIVUT[sub] + location.search); });
     }).catch(function () {
       wait(tries < 3 ? 'Avataan visaa…' : 'Visa ei ole juuri nyt auki. Yritetään uudelleen, pidä sivu auki.');
     });
