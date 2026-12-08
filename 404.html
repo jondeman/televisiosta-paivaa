@@ -28,7 +28,7 @@
 // tiedostoon osoite.json vasta, kun se toimii. Tämä sivu lukee sen ja ohjaa perille.
 // Polku kulkee mukana: .../televisiosta-paivaa/juontaja → <tunneli>/juontaja (404.html on sama sivu).
 (function () {
-  var SIVUT = { '': '/', juontaja: '/juontaja', tulokset: '/tulokset', liity: '/liity' };
+  var SIVUT = { '': '/', juontaja: '/juontaja', naytto: '/naytto', tulokset: '/tulokset', liity: '/liity' };
   var parts = location.pathname.split('/').filter(Boolean);
   if (parts.length && /\.html$/i.test(parts[parts.length - 1])) parts.pop();
   var sub = parts.length && SIVUT.hasOwnProperty(parts[parts.length - 1].toLowerCase()) ? parts.pop().toLowerCase() : '';
