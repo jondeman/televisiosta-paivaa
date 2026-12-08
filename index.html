@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Televisiosta päivää</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #141414; color: #f2f2f2; font: 18px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  main { min-height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 24px; box-sizing: border-box; max-width: 520px; margin: 0 auto; }
+  .bars { position: fixed; top: 0; left: 0; right: 0; height: 8px; background: linear-gradient(90deg, #c0c0c0 0 12.5%, #c0c000 0 25%, #00c0c0 0 37.5%, #00c000 0 50%, #c000c0 0 62.5%, #c00000 0 75%, #0000c0 0 87.5%, #000 0); }
+  h1 { font-size: 34px; line-height: 1.1; margin: 0 0 12px; }
+  p { margin: 0 0 10px; color: #bdbdbd; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #e8d000; margin-right: 8px; animation: b 1s infinite alternate; }
+  @keyframes b { to { opacity: .2; } }
+</style>
+</head>
+<body>
+<div class="bars"></div>
+<main>
+  <h1>Televisiosta päivää</h1>
+  <p id="msg"><span class="dot"></span>Avataan visaa…</p>
+  <noscript><p>Salli JavaScript, niin visa aukeaa.</p></noscript>
+</main>
+<script>
+// Kiinteä osoite visan QR-koodille. Visan vastaussivu pyörii juontajan koneella, ja sen
+// julkinen osoite vaihtuu joka käynnistyksellä. Käynnistysskripti kirjoittaa uuden osoitteen
+// tiedostoon osoite.json vasta, kun se toimii. Tämä sivu lukee sen ja ohjaa perille.
+(function () {
+  var msg = document.getElementById('msg');
+  var tries = 0;
+  function get(url, ms) {
+    var c = 'AbortController' in window ? new AbortController() : null;
+    var t = setTimeout(function () { if (c) c.abort(); }, ms);
+    return fetch(url, { cache: 'no-store', signal: c ? c.signal : undefined })
+      .then(function (r) { clearTimeout(t); if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  function wait(text) {
+    msg.innerHTML = '<span class="dot"></span>' + text;
+    setTimeout(go, 3000);
+  }
+  function go() {
+    tries++;
+    get('osoite.json?t=' + Date.now(), 8000).then(function (o) {
+      var url = String(o && o.url || '').replace(/\/$/, '');
+      if (!/^https:\/\/[a-z0-9.-]+$/i.test(url)) throw new Error('ei osoitetta');
+      return get(url + '/api/info?t=' + Date.now(), 8000).then(function () { location.replace(url + '/'); });
+    }).catch(function () {
+      wait(tries < 3 ? 'Avataan visaa…' : 'Visa ei ole juuri nyt auki. Yritetään uudelleen, pidä sivu auki.');
+    });
+  }
+  go();
+})();
+</script>
+</body>
+</html>
